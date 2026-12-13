@@ -1,5 +1,5 @@
 import math
-from typing import Callable, Literal
+from typing import Callable, Literal, cast
 
 import torch
 
@@ -474,7 +474,7 @@ class C2FG(io.ComfyNode):
             category="model_patches/unet",
             inputs=[
                 io.Model.Input("model"),
-                io.Float.Input("growth_rate", default=1.0, min=0.0, max=1.0, step=0.01),
+                io.Float.Input("growth_rate", default=1.0, min=0.0, max=2.0, step=0.01),
             ],
             outputs=[
                 io.Model.Output(),
@@ -488,17 +488,17 @@ class C2FG(io.ComfyNode):
 
         m: ModelPatcher = model.clone()
         prev_cfg = m.model_options.get("sampler_cfg_function")
-        model_sampling: ModelSamplingContinuousEDM = m.get_model_object("model_sampling")  # type: ignore
-        t_min = model_sampling.timestep(model_sampling.sigma_min).item()
-        t_max = model_sampling.timestep(model_sampling.sigma_max).item()
 
         def c2fg_cfg(args):
-            scale: float = args["cond_scale"]
+            sampling = cast(
+                ModelSamplingContinuousEDM, args["model"].current_patcher.get_model_object("model_sampling")
+            )
+            sigma = args["sigma"].reshape(-1)[0]
+            t_min = sampling.timestep(sampling.sigma_min)
+            t_max = sampling.timestep(sampling.sigma_max)
+            progress = (sampling.timestep(sigma) - t_min) / (t_max - t_min)
 
-            timestep = model_sampling.timestep(args["sigma"])
-            t = (timestep[0].item() - t_min) / (t_max - t_min)
-
-            scale_t = scale * math.exp(growth_rate * (1.0 - t))
+            scale_t = args["cond_scale"] * math.exp(growth_rate * (1.0 - progress.clamp(0.0, 1.0).item()))
             if prev_cfg is not None:
                 return prev_cfg({**args, "cond_scale": scale_t})
 
@@ -506,7 +506,7 @@ class C2FG(io.ComfyNode):
             uncond = args["uncond"]
             return uncond + scale_t * (cond - uncond)
 
-        m.set_model_sampler_cfg_function(c2fg_cfg)
+        m.set_model_sampler_cfg_function(c2fg_cfg, disable_cfg1_optimization=growth_rate > 0.0)
         return io.NodeOutput(m)
 
 

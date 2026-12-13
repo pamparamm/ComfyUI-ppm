@@ -38,6 +38,17 @@ const BTN = "flex:0 0 auto;padding:2px 8px;border:1px solid " + EDGE + ";border-
 const FIELD = "box-sizing:border-box;min-width:0;padding:3px 4px;border:1px solid " + EDGE + ";" +
     "border-radius:4px;background:" + FILL + ";color:" + INK + ";font:11px monospace;";
 const SLIDER = "flex:1 1 auto;min-width:60px;height:14px;accent-color:" + HI_INK + ";cursor:pointer;";
+const REF_MODE_GLOBAL = "use global";
+const REFERENCE_MODES = [
+    [REF_MODE_GLOBAL, "Global"],
+    ["character and style", "Character + Style"],
+    ["character", "Character"],
+    ["style", "Style"],
+];
+
+function modeLabel(mode) {
+    return REFERENCE_MODES.find(([value]) => value === mode)?.[1] ?? "Global";
+}
 const GRID = `display:grid;grid-template-columns:repeat(auto-fill,${THUMB}px);gap:${ROW_GAP}px;` +
     "align-content:start;justify-content:start;min-height:0;overflow-y:auto;overflow-x:hidden;";
 
@@ -206,13 +217,17 @@ function characterTile(st, node, character, active) {
 }
 
 function refTile(st, node, character, ref, active) {
-    const title = `${ref.name} - strength ${Number(ref.strength ?? 1).toFixed(2)} - double click to edit`;
+    const title = `${ref.name} - ${modeLabel(ref.mode)} - strength ${Number(ref.strength ?? 1).toFixed(2)} - double click to edit`;
     const tile = el("button", "", { type: "button", title });
     tile.className = "ppm-ref-tile";
     tile.dataset.ref = ref.name;
     if (active) tile.dataset.active = "1";
     if (!ref.enabled) tile.dataset.off = "1";
     tile.append(thumb(ref, THUMB - 8));
+
+    const mode = el("div", "", { class: "ppm-ref-badge", title: "reference mode" });
+    mode.textContent = modeLabel(ref.mode);
+    tile.append(mode);
 
     const toggle = flag(tile, ref.enabled ? "on" : "off", ref.enabled ? "output this reference - click to switch it off" : "switched off - click to output it", ref.enabled);
     toggle.addEventListener("click", (event) => {
@@ -361,6 +376,7 @@ function paintBar(st, node) {
     if (st.saveButton) st.saveButton.disabled = !target;
     if (!st.open) return;
     st.renameButton.disabled = !target;
+    st.mode.disabled = !target;
     st.strength.disabled = !target;
     st.nameInput.disabled = !target;
     st.promptArea.disabled = !target;
@@ -475,6 +491,7 @@ function stateOf(character, changes, portrait) {
                 name: ref.name,
                 enabled: next.enabled ?? ref.enabled,
                 strength: next.strength ?? ref.strength ?? 1,
+                mode: next.mode ?? ref.mode ?? REF_MODE_GLOBAL,
             };
         }),
     };
@@ -495,6 +512,7 @@ async function saveState(st, node, character, changes, portrait) {
     const change = changes?.[changed] ?? {};
     setStatus(st, change.enabled !== undefined ? `${changed} is ${target?.enabled ? "on" : "off"}`
         : change.strength !== undefined ? `${changed} strength ${Number(target?.strength ?? 0).toFixed(2)}`
+        : change.mode !== undefined ? `${changed} mode ${modeLabel(target?.mode)}`
         : `portrait: ${next.portrait}`);
 }
 
@@ -736,6 +754,7 @@ function renderPanel(st, node, force) {
     const onReference = menuLevel(st) === "reference";
     const strength = Number(ref?.strength ?? 1);
     st.strengthRow.style.display = onReference ? "flex" : "none";
+    if (onReference && document.activeElement !== st.mode) st.mode.value = ref?.mode ?? REF_MODE_GLOBAL;
     // Dragging the slider must not be fought by a repaint that arrives mid-drag.
     if (onReference && document.activeElement !== st.strength) {
         st.strength.value = String(strength);
@@ -852,7 +871,20 @@ function buildUi(st, node) {
     const nameRow = el("div", "display:flex;gap:4px;align-items:center;flex:0 0 auto;");
     nameRow.append(st.levelLabel, st.nameInput, st.renameButton);
 
-    // Strength belongs to a single reference, so this row only shows in the image editor.
+    // Mode and strength belong to a single reference, so this row only shows in the image editor.
+    st.mode = el("select", FIELD + "flex:0 0 auto;", {
+        title: "How this reference is read: character + style, character only, or style only",
+    });
+    for (const [value, label] of REFERENCE_MODES) {
+        const option = el("option", "", { value });
+        option.textContent = label;
+        st.mode.append(option);
+    }
+    st.mode.addEventListener("change", () => {
+        saveState(st, node, selectedCharacter(st, node), { [st.ref]: { mode: st.mode.value } });
+    });
+    const modeTitle = el("span", `flex:0 0 auto;color:${DIM};font:10px monospace;text-transform:uppercase;`);
+    modeTitle.textContent = "mode";
     st.strength = el("input", SLIDER, {
         type: "range", min: "0", max: "2", step: "0.05",
         title: "How strongly this reference steers the sample - 0 drops it from the output",
@@ -867,7 +899,7 @@ function buildUi(st, node) {
     const strengthLabel = el("span", `flex:0 0 auto;color:${DIM};font:10px monospace;text-transform:uppercase;`);
     strengthLabel.textContent = "strength";
     st.strengthRow = el("div", "display:flex;gap:4px;align-items:center;flex:0 0 auto;");
-    st.strengthRow.append(strengthLabel, st.strength, st.strengthValue);
+    st.strengthRow.append(modeTitle, st.mode, strengthLabel, st.strength, st.strengthValue);
 
     // The stock class makes this a ComfyUI multiline prompt: it picks up the prompt font and the
     // spellcheck setting, and it is the hook text-area helpers such as Autocomplete Plus look for.

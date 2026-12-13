@@ -99,11 +99,11 @@ Modified implementation of [ComfyUI-Anima-Ref-Adapter by ArcAnima](https://githu
 
 Supported adapters (download and put them into `models/loras` folder):
 - For [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima) and [Gazingstars123/Anima-2.9B](https://huggingface.co/Gazingstars123/Anima-2.9B) (works without convertion):
-    - [0ppxnhximxr/snapref-v1a](https://huggingface.co/0ppxnhximxr/snapref-v1a) / [0ppxnhximxr/snapref-v1b](https://huggingface.co/0ppxnhximxr/snapref-v1b) / [0ppxnhximxr/snapref-v2a](https://huggingface.co/0ppxnhximxr/snapref-v2a) / [0ppxnhximxr/snapref-v2s](https://huggingface.co/0ppxnhximxr/snapref-v2s)
+    - [0ppxnhximxr/snapref-v1a](https://huggingface.co/0ppxnhximxr/snapref-v1a) / [0ppxnhximxr/snapref-v1b](https://huggingface.co/0ppxnhximxr/snapref-v1b) / [0ppxnhximxr/snapref-v2a](https://huggingface.co/0ppxnhximxr/snapref-v2a) / [0ppxnhximxr/snapref-v2s](https://huggingface.co/0ppxnhximxr/snapref-v2s) / [0ppxnhximxr/snapref-v3](https://huggingface.co/0ppxnhximxr/snapref-v3)
     - [ElectronGirl/anima-ref-adapter](https://huggingface.co/ElectronGirl/anima-ref-adapter)
     - [AnticPan/Anima-Role-Ref-KV](https://huggingface.co/AnticPan/Anima-Role-Ref-KV)
 
-For adjusting additional settings like reference guidance strength or fidelity at the cost of inference speed, add `Anima Reference Guidance (PPM)` node after `Anima Reference (PPM)`.
+In order to use reference guidance at the cost of inference speed, add `Anima Reference Guidance (PPM)` node after `Anima Reference (PPM)`.
 
 #### Reference Gallery (PPM)
 
@@ -150,7 +150,7 @@ Guidance Limiter is also available as a `CFGLimiterGuider` guider node for `Samp
 Implementation of [C2FG: Control Classifier-Free Guidance via Score Discrepancy Analysis by Gao et al.](https://arxiv.org/abs/2603.08155) as a time-dependent CFG scale: `cfg * exp(growth_rate * (1 - t/t_max))`.
 
 Improves overall image clarity and enhances small details by boosting CFG at later stages of denoising.
-Should be compatible with any model that is not CFG-distilled (the node doesn't work when CFG is set to 1.0).
+Should be compatible with any model that is not CFG-distilled.
 
 Guidance is equal to the `cfg` from the sampler at the highest noise level and grows to `cfg * e^growth_rate` by the last steps. Set `growth_rate` to `0.0` to disable the schedule (`1.0` is the best value from the paper).
 

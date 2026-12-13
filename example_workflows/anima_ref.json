@@ -2,7 +2,7 @@
   "id": "453c28da-1ebf-4738-abaf-63fb884a72b2",
   "revision": 0,
   "last_node_id": 135,
-  "last_link_id": 202,
+  "last_link_id": 204,
   "nodes": [
     {
       "id": 72,
@@ -18,6 +18,9 @@
       "flags": {},
       "order": 0,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -28,9 +31,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "UNETLoader"
-      },
       "widgets_values": [
         "anima/Anima-2.9B-preview-v1_int8_convrot.safetensors",
         "default",
@@ -56,6 +56,9 @@
       "flags": {},
       "order": 1,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -67,9 +70,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "VAELoader"
-      },
       "widgets_values": [
         "dit/qwen_image_vae.safetensors",
         "default"
@@ -93,6 +93,9 @@
       "flags": {},
       "order": 2,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -103,9 +106,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPLoader"
-      },
       "widgets_values": [
         "qwen/qwen_3_06b_base.safetensors",
         "stable_diffusion",
@@ -131,6 +131,9 @@
       "flags": {},
       "order": 7,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
       "inputs": [
         {
           "name": "clip",
@@ -143,18 +146,15 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            198
+            203
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPTextEncode"
-      },
       "widgets_values": [
-        "absurdres, highres, portrait,\n1girl, smug,"
+        "absurdres, portrait, 1girl, smug,"
       ],
       "widgets_values_named": {
-        "text": "absurdres, highres, portrait,\n1girl, smug,"
+        "text": "absurdres, portrait, 1girl, smug,"
       }
     },
     {
@@ -171,6 +171,9 @@
       "flags": {},
       "order": 8,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
       "inputs": [
         {
           "name": "clip",
@@ -183,18 +186,15 @@
           "name": "CONDITIONING",
           "type": "CONDITIONING",
           "links": [
-            199
+            204
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPTextEncode"
-      },
       "widgets_values": [
-        "score_1, fused fingers, extra fingers, abstract,"
+        "worst quality, low quality, fused fingers, extra fingers, abstract,"
       ],
       "widgets_values_named": {
-        "text": "score_1, fused fingers, extra fingers, abstract,"
+        "text": "worst quality, low quality, fused fingers, extra fingers, abstract,"
       }
     },
     {
@@ -211,6 +211,9 @@
       "flags": {},
       "order": 10,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
       "inputs": [
         {
           "name": "model",
@@ -220,12 +223,12 @@
         {
           "name": "positive",
           "type": "CONDITIONING",
-          "link": 195
+          "link": 203
         },
         {
           "name": "negative",
           "type": "CONDITIONING",
-          "link": 194
+          "link": 204
         },
         {
           "name": "latent_image",
@@ -242,9 +245,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "KSampler"
-      },
       "widgets_values": [
         2,
         "fixed",
@@ -278,20 +278,19 @@
       "flags": {},
       "order": 3,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "EmptyLatentImageAR"
+      },
       "inputs": [],
       "outputs": [
         {
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            88,
-            200
+            88
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "EmptyLatentImageAR"
-      },
       "widgets_values": [
         1024,
         1,
@@ -319,6 +318,9 @@
       "flags": {},
       "order": 11,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
       "inputs": [
         {
           "name": "samples",
@@ -339,10 +341,7 @@
             92
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "VAEDecode"
-      }
+      ]
     },
     {
       "id": 81,
@@ -358,6 +357,9 @@
       "flags": {},
       "order": 12,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
       "inputs": [
         {
           "name": "images",
@@ -372,9 +374,6 @@
           "links": null
         }
       ],
-      "properties": {
-        "Node name for S&R": "PreviewImage"
-      },
       "widgets_values": [],
       "widgets_values_named": {}
     },
@@ -392,6 +391,9 @@
       "flags": {},
       "order": 5,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPNegPip"
+      },
       "inputs": [
         {
           "name": "model",
@@ -421,10 +423,7 @@
             201
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "CLIPNegPip"
-      }
+      ]
     },
     {
       "id": 131,
@@ -440,6 +439,9 @@
       "flags": {},
       "order": 4,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -455,9 +457,6 @@
           "links": null
         }
       ],
-      "properties": {
-        "Node name for S&R": "LoadImage"
-      },
       "widgets_values": [
         "ref_sharon.jpg",
         "image"
@@ -476,11 +475,14 @@
       ],
       "size": [
         220,
-        140
+        160
       ],
       "flags": {},
       "order": 6,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ReferenceCondPPM"
+      },
       "inputs": [
         {
           "name": "image",
@@ -503,14 +505,13 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "ReferenceCondPPM"
-      },
       "widgets_values": [
+        "use global",
         1,
         ""
       ],
       "widgets_values_named": {
+        "mode": "use global",
         "strength": 1,
         "caption": ""
       }
@@ -524,11 +525,14 @@
       ],
       "size": [
         320,
-        450
+        460
       ],
       "flags": {},
       "order": 9,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "AnimaRefPPM"
+      },
       "inputs": [
         {
           "name": "model",
@@ -549,22 +553,6 @@
           "name": "ppm_ref_cond",
           "type": "PPM_REF_COND",
           "link": 193
-        },
-        {
-          "name": "positive",
-          "type": "CONDITIONING",
-          "link": 198
-        },
-        {
-          "name": "negative",
-          "type": "CONDITIONING",
-          "link": 199
-        },
-        {
-          "name": "latent",
-          "shape": 7,
-          "type": "LATENT",
-          "link": 200
         }
       ],
       "outputs": [
@@ -574,46 +562,35 @@
           "links": [
             202
           ]
-        },
-        {
-          "name": "positive",
-          "type": "CONDITIONING",
-          "links": [
-            195
-          ]
-        },
-        {
-          "name": "negative",
-          "type": "CONDITIONING",
-          "links": [
-            194
-          ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "AnimaRefPPM"
-      },
       "widgets_values": [
-        "anima/reference/snapref_v1b.safetensors",
+        "anima/reference/snapref_v3.safetensors",
+        1,
         1,
         "character",
+        false,
+        0.8,
         0,
         1,
         "separate",
-        "reference count",
+        "none",
         0,
         1,
         "",
         ""
       ],
       "widgets_values_named": {
-        "lora_name": "anima/reference/snapref_v1b.safetensors",
+        "lora_name": "anima/reference/snapref_v3.safetensors",
         "strength_model": 1,
+        "strength_tgt": 1,
         "mode": "character",
+        "two_characters": false,
+        "fidelity": 0.8,
         "ref_strength_gain": 0,
         "ref_megapixels": 1,
         "multi_layout": "separate",
-        "strength_norm": "reference count",
+        "strength_norm": "none",
         "start_percent": 0,
         "end_percent": 1,
         "block_list": "",
@@ -622,14 +599,6 @@
     }
   ],
   "links": [
-    [
-      88,
-      79,
-      0,
-      78,
-      3,
-      "LATENT"
-    ],
     [
       90,
       78,
@@ -663,22 +632,6 @@
       "CLIP"
     ],
     [
-      144,
-      115,
-      1,
-      76,
-      0,
-      "CLIP"
-    ],
-    [
-      145,
-      115,
-      1,
-      77,
-      0,
-      "CLIP"
-    ],
-    [
       150,
       72,
       0,
@@ -703,22 +656,6 @@
       "PPM_REF_COND"
     ],
     [
-      194,
-      134,
-      2,
-      78,
-      2,
-      "CONDITIONING"
-    ],
-    [
-      195,
-      134,
-      1,
-      78,
-      1,
-      "CONDITIONING"
-    ],
-    [
       196,
       115,
       0,
@@ -735,30 +672,6 @@
       "VAE"
     ],
     [
-      198,
-      76,
-      0,
-      134,
-      4,
-      "CONDITIONING"
-    ],
-    [
-      199,
-      77,
-      0,
-      134,
-      5,
-      "CONDITIONING"
-    ],
-    [
-      200,
-      79,
-      0,
-      134,
-      6,
-      "LATENT"
-    ],
-    [
       201,
       115,
       1,
@@ -773,19 +686,59 @@
       78,
       0,
       "MODEL"
+    ],
+    [
+      144,
+      115,
+      1,
+      76,
+      0,
+      "CLIP"
+    ],
+    [
+      145,
+      115,
+      1,
+      77,
+      0,
+      "CLIP"
+    ],
+    [
+      203,
+      76,
+      0,
+      78,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      204,
+      77,
+      0,
+      78,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      88,
+      79,
+      0,
+      78,
+      3,
+      "LATENT"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 1.1167815779424761,
+      "scale": 1.1558208955223888,
       "offset": [
-        177.86067482499297,
-        297.4393056539977
+        124.73482325323673,
+        306.8141738199514
       ]
     },
-    "frontendVersion": "1.58.7"
+    "frontendVersion": "1.61.17"
   },
   "version": 0.4
 }

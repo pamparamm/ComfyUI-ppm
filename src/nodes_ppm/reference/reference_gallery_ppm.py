@@ -8,7 +8,7 @@ import folder_paths
 import nodes
 from comfy_api.latest import io
 
-from .ref_cond import PPMRefCond
+from .ref_cond import PPMRefCond, resolve_ref_mode
 
 REFS_SUBFOLDER = "refs_ppm"
 DATA_NAME = "ref_data.json"
@@ -93,6 +93,7 @@ def character_prompt(data: dict) -> str:
 @dataclass(frozen=True)
 class Reference:
     name: str
+    mode: str
     prompt: str
     enabled: bool
     strength: float
@@ -131,8 +132,13 @@ def strength_value(value: object) -> float:
     return min(max(float(value), STRENGTH_MIN), STRENGTH_MAX)
 
 
-def ref_state(entry: dict) -> tuple[str, bool, float]:
-    return str(entry.get("name", "")), bool(entry.get("enabled", True)), strength_value(entry.get("strength", 1.0))
+def ref_state(entry: dict) -> dict:
+    return {
+        "name": str(entry.get("name", "")),
+        "mode": resolve_ref_mode(entry.get("mode")),
+        "enabled": bool(entry.get("enabled", True)),
+        "strength": strength_value(entry.get("strength", 1.0)),
+    }
 
 
 def ref_entries(data: dict) -> list[dict]:
@@ -142,11 +148,7 @@ def ref_entries(data: dict) -> list[dict]:
 
 def write_data(folder: Path, prompt: str, portrait: object, refs: list[dict]) -> None:
     keep = set(image_names(folder))
-    entries = [
-        {"name": name, "enabled": enabled, "strength": strength}
-        for name, enabled, strength in map(ref_state, refs)
-        if name in keep
-    ]
+    entries = [state for state in map(ref_state, refs) if state["name"] in keep]
     portrait_name = str(portrait)
     body = {
         PROMPT_KEY: prompt.strip(),
@@ -156,16 +158,16 @@ def write_data(folder: Path, prompt: str, portrait: object, refs: list[dict]) ->
     (folder / DATA_NAME).write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
 
 
-def ref_plan(data: dict, names: list[str]) -> list[tuple[str, bool, float]]:
-    plan: dict[str, tuple[bool, float]] = {}
+def ref_plan(data: dict, names: list[str]) -> list[dict]:
+    plan: dict[str, dict] = {}
     for entry in ref_entries(data):
-        name, enabled, strength = ref_state(entry)
-        if name not in names or name in plan:
-            continue
-        plan[name] = (enabled, strength)
+        state = ref_state(entry)
+        if state["name"] in names:
+            plan.setdefault(state["name"], state)
+    default = ref_state({})
     for name in names:
-        plan.setdefault(name, (True, 1.0))
-    return [(name, enabled, strength) for name, (enabled, strength) in plan.items()]
+        plan.setdefault(name, {**default, "name": name})
+    return list(plan.values())
 
 
 def resave_data(
@@ -186,10 +188,7 @@ def resave_data(
         folder,
         character_prompt(data) if prompt is None else prompt,
         portrait,
-        [
-            {"name": name, "enabled": enabled, "strength": strength}
-            for name, enabled, strength in ref_plan(data, image_names(folder))
-        ],
+        ref_plan(data, image_names(folder)),
     )
 
 
@@ -206,8 +205,13 @@ def folder_character(name: str, folder: Path) -> Character:
     data = read_data(folder)
     stamps = {image: int((folder / image).stat().st_mtime) for image in names}
     refs = tuple(
-        Reference(image, read_text(prompt_path(folder, image)), enabled, strength, stamps[image], False)
-        for image, enabled, strength in ref_plan(data, names)
+        Reference(
+            **state,
+            prompt=read_text(prompt_path(folder, state["name"])),
+            mtime=stamps[state["name"]],
+            loose=False,
+        )
+        for state in ref_plan(data, names)
     )
     portrait = data.get("portrait")
     if not isinstance(portrait, str) or portrait not in names:
@@ -218,7 +222,12 @@ def folder_character(name: str, folder: Path) -> Character:
 def loose_character(image: str) -> Character:
     folder = refs_dir()
     prompt = read_text(prompt_path(folder, image))
-    ref = Reference(image, prompt, True, 1.0, int((folder / image).stat().st_mtime), True)
+    ref = Reference(
+        **ref_state({"name": image}),
+        prompt=prompt,
+        mtime=int((folder / image).stat().st_mtime),
+        loose=True,
+    )
     return Character(Path(image).stem, folder, prompt, image, True, (ref,))
 
 
@@ -274,7 +283,9 @@ def load_images(character: Character) -> list[dict]:
         if not ref.enabled or ref.strength <= 0.0:
             continue
         image, _ = nodes.LoadImage().load_image(f"{character.subfolder}/{ref.name}")
-        refs.append({"image": image, "strength": ref.strength, "caption": ref.prompt or character.prompt})
+        refs.append(
+            {"image": image, "mode": ref.mode, "strength": ref.strength, "caption": ref.prompt or character.prompt}
+        )
     return refs
 
 
@@ -288,6 +299,7 @@ def as_dict(character: Character) -> dict:
         "refs": [
             {
                 "name": ref.name,
+                "mode": ref.mode,
                 "subfolder": character.subfolder,
                 "prompt": ref.prompt,
                 "enabled": ref.enabled,
@@ -486,11 +498,7 @@ async def handle_refs(request) -> web.Response:
         if action == "save_data":
             character = require_character(body.get("character", ""))
             folder = require_folder(character)
-            refs = [
-                {"name": name, "enabled": enabled, "strength": strength}
-                for name, enabled, strength in map(ref_state, ref_entries(body))
-            ]
-            write_data(folder, character_prompt(read_data(folder)), str(body.get("portrait", "")), refs)
+            write_data(folder, character_prompt(read_data(folder)), str(body.get("portrait", "")), ref_entries(body))
             return ok_response(name=character.name)
         if action == "delete_character":
             delete_character(body.get("character", ""))

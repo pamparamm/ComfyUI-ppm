@@ -1,6 +1,15 @@
 from comfy_api.latest import io
 
 PPMRefCond = io.Custom("PPM_REF_COND")
+REF_MODE_GLOBAL = "use global"
+REF_MODES = ["character and style", "character", "style"]
+
+
+def resolve_ref_mode(value: object, fallback: str | None = None) -> str:
+    mode = str(value)
+    if mode in REF_MODES:
+        return mode
+    return REF_MODE_GLOBAL if fallback is None else fallback
 
 
 class ReferenceCondPPM(io.ComfyNode):
@@ -19,6 +28,12 @@ class ReferenceCondPPM(io.ComfyNode):
                     tooltip="Optional previous Reference Cond for chaining multiple references.",
                 ),
                 io.Image.Input("image"),
+                io.Combo.Input(
+                    "mode",
+                    options=[REF_MODE_GLOBAL, *REF_MODES],
+                    default=REF_MODE_GLOBAL,
+                    tooltip="Type of this reference. `use global` follows the mode from 'Anima Reference (PPM)' node.",
+                ),
                 io.Float.Input(
                     "strength",
                     default=1.0,
@@ -41,10 +56,11 @@ class ReferenceCondPPM(io.ComfyNode):
     @classmethod
     def execute(cls, **kwargs) -> io.NodeOutput:
         image, strength, caption = kwargs["image"], float(kwargs["strength"]), kwargs["caption"]
+        mode = resolve_ref_mode(kwargs.get("mode"))
         refs = list(kwargs["ppm_ref_cond"]) if kwargs.get("ppm_ref_cond") else []
         if strength > 0.0:
             refs += [
-                {"image": image[index : index + 1], "strength": strength, "caption": caption}
+                {"image": image[index : index + 1], "mode": mode, "strength": strength, "caption": caption}
                 for index in range(image.shape[0])
             ]
         return io.NodeOutput(refs)
